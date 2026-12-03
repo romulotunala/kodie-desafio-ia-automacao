@@ -23,14 +23,14 @@ Autenticação, listagem histórica vinda do Sheets, telas dos casos 4.2–4.4.
 ## Checklist
 
 ### Bloco A — Base e design system
-- [ ] Projeto Next em `/web` (TS, App Router, ESLint), `output: "standalone"`, `sass` instalado, `sassOptions` configurado
-- [ ] `styles/`: tokens (claro e escuro), mixins, functions, reset, globals — conforme `02-design-system.md`
-- [ ] Fonte Inter via `next/font`; tema claro/escuro com `ThemeToggle` e script anti-flash
-- [ ] `lib/semantic.ts` com o mapa do caso 4.1 (`category`, `urgency`, `sentiment`, `department` → rótulo PT, tom e ícone)
-- [ ] Componentes `ui/` necessários para a Fase 2: Button, TextField, Textarea, Select, SegmentedControl, Badge, Chip, Card, ConfidenceMeter, Alert, Spinner/Skeleton, EmptyState, CopyButton
-- [ ] Layout: Header (navegação entre casos — só "Classificação" ativa, demais ocultas ou "em breve"), Container, PageHeader, Footer
-- [ ] (Recomendado) Página `/ui` com todos os componentes nos dois temas
-- [ ] Variável `N8N_WEBHOOK_BASE_URL` lida só no servidor; adicionar ao `.env.example`
+- [x] Projeto Next em `/web` (TS, App Router, ESLint), `output: "standalone"`, `sass` instalado, `sassOptions` configurado
+- [x] `styles/`: tokens (claro e escuro), mixins, functions, reset, globals — conforme `02-design-system.md`
+- [x] Fonte Inter via `next/font`; tema claro/escuro com `ThemeToggle` e script anti-flash
+- [x] `lib/semantic.ts` com o mapa do caso 4.1 (`category`, `urgency`, `sentiment`, `department` → rótulo PT, tom e ícone)
+- [x] Componentes `ui/` necessários para a Fase 2: Button, TextField, Textarea, Select, SegmentedControl, Badge, Chip, Card, ConfidenceMeter, Alert, Spinner/Skeleton, EmptyState, CopyButton
+- [x] Layout: Header (navegação entre casos — só "Classificação" ativa, demais ocultas ou "em breve"), Container, PageHeader, Footer
+- [x] (Recomendado) Página `/ui` com todos os componentes nos dois temas
+- [x] Variável `N8N_WEBHOOK_BASE_URL` lida só no servidor; adicionar ao `.env.example`
 
 ### Bloco B — Tela de Classificação (`/classify`)
 - [ ] Formulário: mensagem (obrigatória, contador de caracteres), cliente, canal

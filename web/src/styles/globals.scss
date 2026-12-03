@@ -1,0 +1,40 @@
+@use 'reset';
+@use 'tokens';
+@use 'mixins' as *;
+
+html {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  @include text(md);
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    color: var(--color-primary-hover);
+  }
+
+  @include focus-ring;
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: var(--tone-accent-bg);
+  color: var(--tone-accent-fg);
+}

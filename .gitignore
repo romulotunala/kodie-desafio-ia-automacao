@@ -19,3 +19,6 @@ n8n_data/
 *.log
 npm-debug.log*
 .DS_Store
+
+# Next.js generated types (recreated by `next dev`, `next build` or `next typegen`)
+next-env.d.ts

@@ -1,0 +1,28 @@
+@use 'mixins' as *;
+
+.textarea {
+  @include form-control;
+
+  min-height: calc(var(--space-16) * 2);
+  resize: vertical;
+
+  &[data-auto-resize] {
+    field-sizing: content;
+    max-height: calc(var(--space-16) * 6);
+  }
+}
+
+.counter {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  @include text(xs);
+
+  &[data-state='near'] {
+    color: var(--tone-warning-fg);
+  }
+
+  &[data-state='full'] {
+    color: var(--tone-danger-fg);
+    font-weight: var(--weight-semibold);
+  }
+}

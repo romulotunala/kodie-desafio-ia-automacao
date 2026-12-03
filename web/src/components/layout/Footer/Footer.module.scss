@@ -1,0 +1,20 @@
+@use 'mixins' as *;
+
+.root {
+  margin-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  @include text(sm);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block: var(--space-6);
+
+  @include up(md) {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,83 @@
+@use 'mixins' as *;
+
+.root {
+  --button-bg: var(--color-primary);
+  --button-bg-hover: var(--color-primary-hover);
+  --button-fg: var(--color-on-primary);
+  --button-border: transparent;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius-md);
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+  @include text(sm);
+  @include focus-ring;
+
+  &:hover:not(:disabled) {
+    background: var(--button-bg-hover);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &[data-loading] {
+    cursor: progress;
+    opacity: 1;
+  }
+
+  &[data-size='sm'] {
+    min-height: var(--space-8);
+    padding: var(--space-1) var(--space-3);
+  }
+
+  &[data-variant='secondary'] {
+    --button-bg: var(--color-surface);
+    --button-bg-hover: var(--color-surface-muted);
+    --button-fg: var(--color-text);
+    --button-border: var(--color-border);
+  }
+
+  &[data-variant='ghost'] {
+    --button-bg: transparent;
+    --button-bg-hover: var(--color-surface-muted);
+    --button-fg: var(--color-text);
+  }
+
+  &[data-variant='danger'] {
+    --button-bg: var(--tone-danger-bg);
+    --button-bg-hover: var(--tone-danger-bg);
+    --button-fg: var(--tone-danger-fg);
+    --button-border: var(--tone-danger-solid);
+  }
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  // Keeps the width while the spinner is shown.
+  [data-loading] > & {
+    visibility: hidden;
+  }
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}

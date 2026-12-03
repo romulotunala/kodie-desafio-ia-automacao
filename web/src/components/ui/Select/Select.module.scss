@@ -1,0 +1,22 @@
+@use 'mixins' as *;
+
+.wrapper {
+  position: relative;
+}
+
+.select {
+  @include form-control;
+
+  padding-right: var(--space-10);
+  appearance: none;
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--color-text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
