@@ -45,11 +45,11 @@ Autenticação, listagem histórica vinda do Sheets, telas dos casos 4.2–4.4.
 ### Bloco C — Docker e integração
 - [x] `web/Dockerfile` multi-stage (standalone)
 - [x] Serviço `web` no `docker-compose.yml` (porta host 3001, `depends_on: n8n`)
-- [ ] Teste ponta a ponta: enviar pela tela → aparece na planilha → resultado exibido
+- [x] Teste ponta a ponta: enviar pela tela → aparece na planilha → resultado exibido
 
 ### Bloco D — Documentação e fechamento
-- [ ] README: seção "Interface Web" (como rodar, fluxo tela → n8n → API → Sheets, prints)
-- [ ] Atualizar diagrama de arquitetura do README
+- [x] README: seção "Interface Web" (como rodar, fluxo tela → n8n → API → Sheets, prints)
+- [x] Atualizar diagrama de arquitetura do README
 - [ ] Resumo da fase + sugestão de PR; usuário faz commit/PR/merge/tag `v1.1.0`
 
 ## Prints a capturar (`docs/prints/fase-2/`)
@@ -61,7 +61,7 @@ Autenticação, listagem histórica vinda do Sheets, telas dos casos 4.2–4.4.
 | `03-execucao-n8n-via-web.png` | Execução no n8n disparada pela tela |
 | `04-planilha-via-web.png` | Linha correspondente na planilha |
 | `05-mobile.png` | (opcional) Versão mobile |
-| `06-tema-escuro.png` | (opcional) Tela no tema escuro |
+| `06-tema-claro.png` | (opcional) Tela no tema claro (os demais prints estão no escuro) |
 | `07-design-system.png` | (opcional) Página `/ui` |
 
 ## Critérios de aceite
