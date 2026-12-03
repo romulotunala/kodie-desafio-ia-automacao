@@ -1,0 +1,42 @@
+@use 'mixins' as *;
+
+$tones: info, success, warning, danger, critical, neutral, accent;
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  @include text(sm);
+
+  @each $tone in $tones {
+    &[data-tone='#{$tone}'] {
+      --badge-bg: var(--tone-#{$tone}-bg);
+      --badge-fg: var(--tone-#{$tone}-fg);
+      --badge-solid: var(--tone-#{$tone}-solid);
+    }
+  }
+
+  &[data-variant='outline'] {
+    border-color: var(--badge-solid);
+    background: var(--color-surface);
+  }
+
+  // Solid uses the regular text color over the soft background plus a strong border,
+  // keeping AA contrast without a separate "text on solid" token per tone.
+  &[data-variant='solid'] {
+    border-color: var(--badge-solid);
+    border-left-width: var(--space-1);
+  }
+}
+
+// Icons keep their size when the badge sits in a narrow column; the text never wraps.
+.root svg {
+  flex-shrink: 0;
+}

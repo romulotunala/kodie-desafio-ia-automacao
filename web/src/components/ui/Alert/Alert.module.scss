@@ -1,0 +1,46 @@
+@use 'mixins' as *;
+
+$tones: info, success, warning, danger;
+
+.root {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--alert-solid);
+  border-radius: var(--radius-md);
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+
+  @each $tone in $tones {
+    &[data-tone='#{$tone}'] {
+      --alert-bg: var(--tone-#{$tone}-bg);
+      --alert-fg: var(--tone-#{$tone}-fg);
+      --alert-solid: var(--tone-#{$tone}-solid);
+    }
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: var(--space-1);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+  @include text(md);
+}
+
+.description {
+  @include text(sm);
+}
+
+.action {
+  margin-top: var(--space-2);
+}

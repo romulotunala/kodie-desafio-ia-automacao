@@ -1,0 +1,41 @@
+@use 'mixins' as *;
+
+.root {
+  display: block;
+  width: var(--skeleton-width, 100%);
+  height: var(--skeleton-height, var(--leading-md));
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    var(--color-border) 50%,
+    var(--color-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+
+  &[data-shape='block'] {
+    height: var(--skeleton-height, var(--space-16));
+    border-radius: var(--radius-md);
+  }
+
+  &[data-shape='pill'] {
+    width: var(--skeleton-width, var(--space-16));
+    height: var(--skeleton-height, var(--space-6));
+    border-radius: var(--radius-full);
+  }
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}

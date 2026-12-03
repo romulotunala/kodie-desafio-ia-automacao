@@ -1,0 +1,57 @@
+@use 'mixins' as *;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  &[data-tone='warning'] {
+    --meter-color: var(--tone-warning-solid);
+    --meter-text: var(--tone-warning-fg);
+  }
+
+  &[data-tone='info'] {
+    --meter-color: var(--tone-info-solid);
+    --meter-text: var(--tone-info-fg);
+  }
+
+  &[data-tone='success'] {
+    --meter-color: var(--tone-success-solid);
+    --meter-text: var(--tone-success-fg);
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  @include text(sm);
+}
+
+.value {
+  color: var(--meter-text);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  @include text(sm);
+}
+
+.track {
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.fill {
+  display: block;
+  width: var(--value);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--meter-color);
+  transition: width var(--duration-base) var(--ease-standard);
+}

@@ -2,7 +2,7 @@
 
 Solução para o **Desafio Técnico KODIE — IA e Automação**, caso **4.1 Classificação de mensagens**.
 
-Uma mensagem de cliente entra por um webhook do **n8n**, é classificada pela **API Express** com o **Google Gemini**, e o resultado vai para uma planilha do **Google Sheets**, já em português e separado por urgência.
+Uma mensagem de cliente entra por um webhook do **n8n**, é classificada pela **API Express** com o **Google Gemini**, e o resultado vai para uma planilha do **Google Sheets**, já em português e separado por urgência. Uma **interface web em Next.js** permite enviar mensagens e ver o resultado, passando pelo mesmo fluxo.
 
 ```bash
 curl -X POST http://localhost:5678/webhook/classify \
@@ -20,11 +20,12 @@ curl -X POST http://localhost:5678/webhook/classify \
 5. [Funcionamento do sistema](#5-funcionamento-do-sistema)
 6. [Como executar](#6-como-executar)
 7. [Documentação do fluxo n8n](#7-documentação-do-fluxo-n8n)
-8. [Endpoints e Swagger](#8-endpoints-e-swagger)
-9. [Decisões técnicas](#9-decisões-técnicas)
-10. [Estrutura de pastas](#10-estrutura-de-pastas)
-11. [Segurança](#11-segurança)
-12. [Próximos passos](#12-próximos-passos)
+8. [Interface web](#8-interface-web)
+9. [Endpoints e Swagger](#9-endpoints-e-swagger)
+10. [Decisões técnicas](#10-decisões-técnicas)
+11. [Estrutura de pastas](#11-estrutura-de-pastas)
+12. [Segurança](#12-segurança)
+13. [Próximos passos](#13-próximos-passos)
 
 ---
 
@@ -69,9 +70,10 @@ O fluxo do n8n registra todas as mensagens na aba `classificacoes` e **copia as 
 | Documentação da API | OpenAPI 3.1 gerado dos schemas Zod (`@asteasolutions/zod-to-openapi`) + Swagger UI |
 | IA | Google Gemini (`gemini-3.5-flash-lite`) via SDK oficial `@google/genai`, com saída JSON estruturada |
 | Automação | n8n 2.49 (self-hosted) |
+| Interface web | Next.js 16 (App Router) · React 19 · TypeScript · SCSS Modules com design system próprio |
 | Destino | Google Sheets |
 | Infra | Docker + Docker Compose |
-| Qualidade | Vitest + Supertest (Gemini sempre mockado), ESLint (typescript-eslint strict + SonarJS), Prettier |
+| Qualidade | Vitest + Supertest (Gemini sempre mockado), ESLint (typescript-eslint strict + SonarJS, nos dois projetos), Prettier |
 | Logs | pino + pino-http |
 
 ## 5. Funcionamento do sistema
@@ -80,7 +82,14 @@ O fluxo do n8n registra todas as mensagens na aba `classificacoes` e **copia as 
 
 ```mermaid
 flowchart LR
-    client([Cliente / outro sistema]) -->|POST /webhook/classify| webhook
+    browser([Navegador]) -->|POST /api/classify| route
+    client([Outro sistema]) -->|POST /webhook/classify| webhook
+
+    subgraph web["Next.js :3001"]
+        route[Route Handler - valida com Zod]
+    end
+
+    route -->|POST /webhook/classify| webhook
 
     subgraph n8n["n8n :5678"]
         webhook[Webhook] --> normalize[Normaliza entrada]
@@ -108,6 +117,7 @@ flowchart LR
 
 Cada parte tem uma responsabilidade:
 
+- **Interface web (Next.js):** formulário e exibição do resultado. O navegador fala só com o servidor do Next, que repassa ao webhook do n8n. Não tem lógica de IA.
 - **n8n:** porta de entrada e orquestração. Normaliza os dados, chama a API, traduz para português, grava no Sheets e responde a quem chamou.
 - **API Express:** recebe e valida, monta o prompt, chama o Gemini e **garante** o formato da resposta. Não conhece o Google Sheets.
 - **Gemini:** interpreta o texto e devolve JSON no schema pedido.
@@ -221,15 +231,16 @@ docker compose up --build
 
 | Serviço | URL |
 |---|---|
+| Interface web | http://localhost:3001 |
 | API | http://localhost:3000/health |
 | Swagger | http://localhost:3000/docs |
 | n8n | http://localhost:5678 |
 
 > **Na primeira execução** o Docker baixa a imagem do n8n (cerca de 2,2 GB), o que pode levar alguns minutos.
 >
-> **Porta 3000:** o Docker e o `npm run dev` usam a mesma porta. Rode um ou outro; se a API local estiver de pé, o `docker compose up` falha com "port is already allocated".
+> **Portas 3000 e 3001:** o Docker e o `npm run dev` (da API e do web) usam as mesmas portas. Rode um ou outro; se algum servidor local estiver de pé, o `docker compose up` falha com "port is already allocated".
 
-O n8n só sobe depois que a API passa no healthcheck.
+A ordem de subida é garantida por healthchecks: o n8n espera a API, e o web espera o n8n.
 
 ### 3. Configurar o n8n e a planilha
 
@@ -272,6 +283,16 @@ Build de produção: `npm run build && npm start`.
 
 Para usar o n8n fora do Docker, troque a URL do node **Classifica (API)** de `http://api:3000` para `http://localhost:3000`: o nome `api` só existe dentro da rede do Compose.
 
+### Sem Docker (interface web)
+
+```bash
+cd web
+npm ci
+npm run dev            # http://localhost:3001
+```
+
+Fora do Docker, o web chama o n8n em `http://localhost:5678/webhook` por padrão. Para outro endereço, defina `N8N_WEBHOOK_BASE_URL` (e `API_DOCS_URL`, o link do Swagger) num `web/.env.local`.
+
 ### Testes e qualidade
 
 ```bash
@@ -279,9 +300,14 @@ cd api
 npm test               # Vitest + Supertest, Gemini sempre mockado (não gasta cota)
 npm run lint           # ESLint: typescript-eslint strict + regras SonarJS
 npm run typecheck      # tsc --noEmit
+
+cd ../web
+npm run lint           # ESLint: regras do Next + SonarJS
+npm run typecheck      # next typegen && tsc --noEmit
+npm run build          # build de produção (standalone)
 ```
 
-Os testes cobrem a validação da entrada, o envelope de sucesso e de erro, retry e timeout do Gemini, o mapeamento de erros (400/413/500/502/503), a geração do Swagger e a remoção das tags de delimitação no prompt.
+Os testes da API cobrem a validação da entrada, o envelope de sucesso e de erro, retry e timeout do Gemini, o mapeamento de erros (400/413/500/502/503), a geração do Swagger e a remoção das tags de delimitação no prompt.
 
 ## 7. Documentação do fluxo n8n
 
@@ -351,7 +377,68 @@ Do webhook à resposta: o ramo de cima é o caminho de sucesso (traduz, grava e 
 
 ![Aba urgentes](docs/prints/fase-1/16-planilha-urgentes.png)
 
-## 8. Endpoints e Swagger
+## 8. Interface web
+
+Tela em http://localhost:3001 para enviar uma mensagem e ver a classificação. O envio percorre **o fluxo inteiro**: a mensagem passa pelo n8n, é classificada pela API com o Gemini e é registrada na planilha, como qualquer outra.
+
+```mermaid
+sequenceDiagram
+    participant B as Navegador
+    participant N as Next.js (Route Handler)
+    participant W as n8n
+    participant A as API Express
+    participant G as Gemini
+    participant S as Google Sheets
+    B->>N: POST /api/classify
+    N->>N: valida a entrada (Zod)
+    N->>W: POST /webhook/classify
+    W->>A: POST /api/v1/classify
+    A->>G: prompt + JSON Schema
+    G-->>A: JSON
+    A-->>W: envelope validado
+    W->>S: grava a linha (e em urgentes, se Alta)
+    W-->>N: JSON da API
+    N->>N: valida a resposta (Zod)
+    N-->>B: resultado
+```
+
+### O que a tela oferece
+
+- **Formulário** com mensagem (contador de caracteres), nome do cliente e canal, validado no navegador com as mesmas regras da API (5 a 5.000 caracteres).
+- **Exemplos prontos** que preenchem o formulário: reclamação urgente, cobrança duplicada, troca, dúvida, elogio e spam.
+- **Resultado** com badges de categoria, setor, urgência e sentimento, resumo (com botão de copiar), palavras-chave, barra de confiança e justificativa da IA. Com confiança de 0,5 ou menos, a tela sugere revisão humana.
+- **Estados** de carregando, erro e sucesso. Cada erro tem uma mensagem em português e, quando faz sentido, um botão "Tentar novamente": IA indisponível, workflow inativo, etapa do fluxo com falha (por exemplo, credencial do Google expirada), timeout.
+- **Histórico da sessão** com as últimas 5 classificações, só em memória.
+- **Tema claro e escuro**, layout responsivo e acessibilidade: rótulos, foco visível, contraste AA validado e região de resultado anunciada por leitores de tela.
+- **Design system** em http://localhost:3001/ui, com todos os componentes nos dois temas.
+
+### Prints
+
+**Formulário preenchido** com um exemplo pronto:
+
+![Tela de classificação com o formulário preenchido](docs/prints/fase-2/01-tela-formulario.png)
+
+**Resultado** devolvido pelo fluxo:
+
+![Resultado da classificação na interface web](docs/prints/fase-2/02-tela-resultado.png)
+
+**Execução no n8n** disparada pela tela, a prova de que a interface usa o mesmo fluxo:
+
+![Execução do workflow no n8n disparada pela interface web](docs/prints/fase-2/03-execucao-n8n-via-web.png)
+
+**Linha na planilha** correspondente ao envio pela tela:
+
+![Linha gravada na planilha a partir da interface web](docs/prints/fase-2/04-planilha-via-web.png)
+
+**Versão mobile, tema claro e design system** (os demais prints estão no tema escuro):
+
+![Tela de classificação no celular](docs/prints/fase-2/05-mobile.png)
+
+![Tela de classificação no tema claro](docs/prints/fase-2/06-tema-claro.png)
+
+![Página /ui com os componentes do design system](docs/prints/fase-2/07-design-system.png)
+
+## 9. Endpoints e Swagger
 
 | Método | Rota | Descrição |
 |---|---|---|
@@ -423,15 +510,17 @@ Todos os erros usam o mesmo envelope:
 | 502 | `AI_INVALID_RESPONSE` | O Gemini devolveu JSON fora do schema duas vezes |
 | 503 | `AI_UNAVAILABLE` | Timeout, rede, cota ou Gemini indisponível, após a nova tentativa |
 
-## 9. Decisões técnicas
+## 10. Decisões técnicas
 
 - **Contrato em inglês, planilha em português.** Campos e valores da API (`category: "complaint"`) são em inglês e `snake_case`: estáveis, sem acentos e fáceis de consumir por qualquer sistema. Quem lê a planilha é a equipe de atendimento, então a tradução para "Reclamação" acontece no n8n, na apresentação. Trocar um rótulo não exige mexer na API. Os textos livres gerados pela IA (resumo e justificativa) já saem em português.
 - **A API não conhece o Google Sheets.** Ela só classifica; o destino é decisão da automação. A mesma API serve ao n8n, ao Swagger e a um front futuro sem mudança.
 - **Uma chamada ao Gemini por mensagem, com schema.** Mais simples e barato do que encadear chamadas, e a saída estruturada elimina o parsing de texto livre.
 - **Um módulo por caso.** Cada caso (`classify`, e no futuro `summarize`, `tasks`, `faq`) é uma pasta independente que reaproveita a infraestrutura comum (`lib/gemini.ts`, envelope, erros, Swagger). Passo a passo em [`docs/adicionar-novo-caso.md`](docs/adicionar-novo-caso.md).
+- **O navegador fala só com o servidor do Next.** Uma Route Handler (`/api/classify`) repassa ao webhook do n8n pelo servidor: sem CORS, sem URL interna no navegador e com validação Zod da entrada e da resposta. O Zod fica só no servidor e não entra no bundle do navegador.
+- **Design system antes das telas.** Tokens (cores, espaçamento, tipografia) em CSS custom properties, componentes genéricos em `components/ui/` e um mapa único (`lib/semantic.ts`) que define rótulo, cor e ícone de cada valor da API. "Reclamação" ou "urgência alta" têm a mesma aparência em qualquer tela, e um valor novo da API sem rótulo não compila.
 - **Ramo de erro por status, não por exceção.** O HTTP Request do n8n devolve a resposta completa mesmo em erro, e um IF decide o caminho. Assim o erro original da API (código e mensagem) chega intacto a quem chamou o webhook.
 
-## 10. Estrutura de pastas
+## 11. Estrutura de pastas
 
 ```
 .
@@ -457,29 +546,43 @@ Todos os erros usam o mesmo envelope:
 │           ├── classify.service.ts
 │           ├── classify.route.ts
 │           └── classify.test.ts
+├── web/                          # Interface web (Next.js)
+│   ├── Dockerfile                # multi-stage, output standalone, usuário não-root
+│   └── src/
+│       ├── app/
+│       │   ├── classify/         # tela do caso 4.1
+│       │   ├── api/classify/     # Route Handler: proxy para o webhook do n8n
+│       │   └── ui/               # página de referência do design system
+│       ├── components/
+│       │   ├── ui/               # componentes genéricos (Button, Badge, Card...)
+│       │   ├── layout/           # Header, Footer, PageHeader, ThemeToggle
+│       │   └── classify/         # formulário, resultado e histórico do caso 4.1
+│       ├── lib/                  # semantic.ts, errors.ts, cliente e schemas
+│       ├── styles/               # tokens, mixins, reset e globals
+│       └── types/classify.ts     # espelho do contrato da API
 ├── n8n/workflows/4.1-classify.json   # workflow exportado
 ├── scripts/send-samples.ts           # envia os exemplos ao webhook
 ├── docs/
 │   ├── adicionar-novo-caso.md
 │   ├── guias/google-sheets-n8n.md
 │   ├── planejamento/                 # requisitos, arquitetura e fases
-│   └── prints/fase-1/
-├── docker-compose.yml                # api + n8n
+│   └── prints/                       # fase-1 (fluxo n8n) e fase-2 (interface web)
+├── docker-compose.yml                # api + n8n + web
 ├── .env.example
 └── .nvmrc                            # 24
 ```
 
-## 11. Segurança
+## 12. Segurança
 
 - **Nenhuma credencial no repositório:** só o `.env.example`, com valores fictícios. O `.env` está no `.gitignore` e no `.dockerignore`, então também não entra na imagem.
 - As credenciais do Google ficam no volume do n8n (`n8n_data`), criptografadas com `N8N_ENCRYPTION_KEY`. O JSON do workflow só referencia a credencial pelo nome.
 - Os logs não registram a chave do Gemini nem o conteúdo das mensagens: em caso de resposta inválida da IA, só o motivo é registrado.
 - A API roda como usuário não-root no container, com `helmet` e limite de tamanho do corpo.
+- A interface web nunca expõe o endereço do n8n nem da API ao navegador: a variável `N8N_WEBHOOK_BASE_URL` só é lida no servidor do Next. O container do web também roda como usuário não-root.
 
-## 12. Próximos passos
+## 13. Próximos passos
 
-- **Interface web (Next.js)** para enviar mensagens e ver o resultado, chamando o webhook pelo servidor.
-- **Casos opcionais** com a mesma estrutura de módulo: 4.2 Resumo, 4.3 Organização de tarefas e 4.4 Assistente de FAQ.
+- **Casos opcionais** com a mesma estrutura de módulo (API, workflow e tela): 4.2 Resumo, 4.3 Organização de tarefas e 4.4 Assistente de FAQ.
 - **Avisos ativos** para urgência alta (e-mail ou Slack) além da aba `urgentes`.
 - **Fila para envios em lote**, para respeitar o limite de requisições do Gemini sem depender de pausas no cliente.
 - **Autenticação do webhook** (token no header) antes de expor o n8n fora da rede local.
