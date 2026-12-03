@@ -35,3 +35,8 @@ $tones: info, success, warning, danger, critical, neutral, accent;
     border-left-width: var(--space-1);
   }
 }
+
+// Icons keep their size when the badge sits in a narrow column; the text never wraps.
+.root svg {
+  flex-shrink: 0;
+}

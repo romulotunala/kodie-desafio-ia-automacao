@@ -81,3 +81,7 @@
   display: grid;
   place-items: center;
 }
+
+.content svg {
+  flex-shrink: 0;
+}
