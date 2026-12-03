@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { type Tone } from '../tone';
 import styles from './ConfidenceMeter.module.scss';
 
-/** Below this, the value deserves a human look (matches the API's ambiguous-message cap). */
+/** Up to this, the value deserves a human look (the API caps spam/ambiguous messages here). */
 export const LOW_CONFIDENCE = 0.5;
 export const HIGH_CONFIDENCE = 0.8;
 const PERCENT = 100;
@@ -17,7 +17,7 @@ interface ConfidenceMeterProps {
 }
 
 function toneFor(value: number): Tone {
-  if (value < LOW_CONFIDENCE) {
+  if (value <= LOW_CONFIDENCE) {
     return 'warning';
   }
   return value >= HIGH_CONFIDENCE ? 'success' : 'info';

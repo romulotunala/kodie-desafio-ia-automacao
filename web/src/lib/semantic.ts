@@ -25,6 +25,7 @@ import {
 
 import { type Tone } from '@/components/ui/tone';
 import {
+  CHANNELS,
   type Category,
   type Channel,
   type Department,
@@ -80,3 +81,10 @@ export const CHANNEL_SEMANTICS = {
   phone: { label: 'Telefone', icon: Phone },
   other: { label: 'Outro', icon: Inbox },
 } as const satisfies Record<Channel, Omit<SemanticEntry, 'tone'>>;
+
+/** Channel options for selectors (SegmentedControl, Select), in the API order. */
+export const CHANNEL_OPTIONS = CHANNELS.map((channel) => ({
+  value: channel,
+  label: CHANNEL_SEMANTICS[channel].label,
+  icon: CHANNEL_SEMANTICS[channel].icon,
+}));

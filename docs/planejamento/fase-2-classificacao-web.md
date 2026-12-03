@@ -33,14 +33,14 @@ Autenticação, listagem histórica vinda do Sheets, telas dos casos 4.2–4.4.
 - [x] Variável `N8N_WEBHOOK_BASE_URL` lida só no servidor; adicionar ao `.env.example`
 
 ### Bloco B — Tela de Classificação (`/classify`)
-- [ ] Formulário: mensagem (obrigatória, contador de caracteres), cliente, canal
-- [ ] Botões de "exemplos prontos" que preenchem o formulário (reaproveitar mensagens de `api/samples/messages.json`)
-- [ ] Route Handler `POST /api/classify` → webhook do n8n, com timeout e tratamento de erro
-- [ ] Card de resultado: badges coloridos para categoria, setor, urgência e sentimento; resumo; palavras-chave; barra de confiança; justificativa
-- [ ] Estados: carregando, erro (mensagem amigável), sucesso
-- [ ] Validação no cliente (mesmas regras da API: 5–5000 caracteres)
-- [ ] Responsivo e acessível (labels, foco, contraste)
-- [ ] (Opcional) Histórico da sessão: lista das últimas classificações em memória
+- [x] Formulário: mensagem (obrigatória, contador de caracteres), cliente, canal
+- [x] Botões de "exemplos prontos" que preenchem o formulário (reaproveitar mensagens de `api/samples/messages.json`)
+- [x] Route Handler `POST /api/classify` → webhook do n8n, com timeout e tratamento de erro
+- [x] Card de resultado: badges coloridos para categoria, setor, urgência e sentimento; resumo; palavras-chave; barra de confiança; justificativa
+- [x] Estados: carregando, erro (mensagem amigável), sucesso
+- [x] Validação no cliente (mesmas regras da API: 5–5000 caracteres)
+- [x] Responsivo e acessível (labels, foco, contraste)
+- [x] (Opcional) Histórico da sessão: lista das últimas classificações em memória
 
 ### Bloco C — Docker e integração
 - [ ] `web/Dockerfile` multi-stage (standalone)

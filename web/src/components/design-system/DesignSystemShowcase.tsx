@@ -20,7 +20,7 @@ import { TextField } from '@/components/ui/TextField';
 import { TONES } from '@/components/ui/tone';
 import {
   CATEGORY_SEMANTICS,
-  CHANNEL_SEMANTICS,
+  CHANNEL_OPTIONS,
   DEPARTMENT_SEMANTICS,
   type SemanticEntry,
 } from '@/lib/semantic';
@@ -33,12 +33,6 @@ const BADGE_VARIANTS: readonly BadgeVariant[] = ['soft', 'outline', 'solid'];
 const ALERT_TONES: readonly AlertTone[] = ['info', 'success', 'warning', 'danger'];
 const CONFIDENCE_SAMPLES = [0.3, 0.65, 0.95] as const;
 const DEMO_MAX_LENGTH = 120;
-
-const CHANNEL_OPTIONS = CHANNELS.map((channel) => ({
-  value: channel,
-  label: CHANNEL_SEMANTICS[channel].label,
-  icon: CHANNEL_SEMANTICS[channel].icon,
-}));
 
 function Section({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
   return (
