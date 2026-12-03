@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import { ClassifyWorkspace } from '@/components/classify/ClassifyWorkspace';
 import { Container } from '@/components/layout/Container';
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
   title: 'Classificação de mensagens',
 };
 
-export default function ClassifyPage() {
+export default async function ClassifyPage() {
+  // Render per request so API_DOCS_URL comes from the running container, not from `next build`.
+  await connection();
+
   return (
     <Container>
       <PageHeader

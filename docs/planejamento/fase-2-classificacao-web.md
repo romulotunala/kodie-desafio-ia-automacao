@@ -43,8 +43,8 @@ Autenticação, listagem histórica vinda do Sheets, telas dos casos 4.2–4.4.
 - [x] (Opcional) Histórico da sessão: lista das últimas classificações em memória
 
 ### Bloco C — Docker e integração
-- [ ] `web/Dockerfile` multi-stage (standalone)
-- [ ] Serviço `web` no `docker-compose.yml` (porta host 3001, `depends_on: n8n`)
+- [x] `web/Dockerfile` multi-stage (standalone)
+- [x] Serviço `web` no `docker-compose.yml` (porta host 3001, `depends_on: n8n`)
 - [ ] Teste ponta a ponta: enviar pela tela → aparece na planilha → resultado exibido
 
 ### Bloco D — Documentação e fechamento

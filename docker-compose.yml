@@ -38,8 +38,34 @@ services:
       - '5678:5678'
     volumes:
       - n8n_data:/home/node/.n8n
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:5678/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     depends_on:
       api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: loja-aurora-web
+    environment:
+      # Server-side only (Route Handler): the browser never sees this URL.
+      N8N_WEBHOOK_BASE_URL: http://n8n:5678/webhook
+      # Opened by the user's browser, so it uses the host port.
+      API_DOCS_URL: ${API_DOCS_URL:-http://localhost:3000/docs}
+    ports:
+      # Next listens on 3000 inside the container; 3001 on the host avoids the API port.
+      - '3001:3000'
+    depends_on:
+      n8n:
         condition: service_healthy
     restart: unless-stopped
 
